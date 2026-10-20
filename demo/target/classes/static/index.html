@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Nobel School</title>
+    <link rel="icon" href="logo.png" type="image/png">
+
+    <link rel="manifest" href="manifest.json">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/darkmode.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body class="bg-body-tertiary">
+
+    <!-- NAVBAR COMPACTA PERO LEGIBLE -->
+    <nav id="main-navbar" class="navbar navbar-dark py-2 px-2 px-md-0 shadow-sm">
+        <div class="container-fluid container-md d-flex justify-content-between align-items-center">
+
+            <!-- Botón Salir -->
+            <div class="d-flex justify-content-start" style="width: 28%;">
+                <button onclick="cerrarSesion()"
+                    class="btn btn-danger d-flex align-items-center px-3 py-1 shadow-sm border-0 fw-bold"
+                    style="border-radius: 10px; font-size: 1.05rem;">
+                    <i class="bi bi-box-arrow-right fs-5"></i>
+                    <span class="ms-2 d-none d-sm-inline">Salir</span>
+                </button>
+            </div>
+
+            <!-- Indicador Central con Botón de Tema -->
+            <div class="d-flex justify-content-center" style="width: 44%;">
+                <div class="d-flex align-items-center bg-white rounded-pill p-1 pe-3 shadow-sm border border-light"
+                    style="cursor: default; max-width: 100%; white-space: nowrap;">
+                    <button id="theme-toggle" onclick="window.cambiarTema && window.cambiarTema()"
+                        title="Cambiar modo claro/oscuro"
+                        class="btn btn-sm btn-outline-secondary rounded-circle me-2 d-flex align-items-center justify-content-center border-0 flex-shrink-0"
+                        style="width: 34px; height: 34px;">
+                        <i id="theme-icon" class="bi bi-moon-fill" style="font-size: 1rem;"></i>
+                    </button>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm flex-shrink-0"
+                        style="width: 34px; height: 34px; background-color: #6c757d;">
+                        <span class="fs-6 text-white" style="line-height: 1;"><i
+                                class="bi bi-shield-lock-fill"></i></span>
+                    </div>
+                    <div class="d-flex flex-column lh-1 text-start text-truncate">
+                        <span class="fw-bold text-dark text-truncate" style="font-size: 0.9rem; max-width: 125px;">Panel
+                            Control</span>
+                        <span class="text-muted mt-1"
+                            style="font-size: 0.65rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px;">ADMINISTRADOR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logo -->
+            <div class="d-flex justify-content-end align-items-center" style="width: 28%;">
+                <a class="navbar-brand d-flex align-items-center m-0 p-0 text-decoration-none" href="index.html">
+                    <span class="fw-bold fs-4 mb-0 text-white me-2 d-none d-md-block"
+                        style="letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">Nobel School</span>
+                    <img src="logo.png" alt="Logo Nobel School" width="38" height="38"
+                        class="rounded bg-white p-1 shadow-sm">
+                </a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- PANEL PRINCIPAL EQUILIBRADO PARA LAPTOP -->
+    <div class="container mt-3">
+        <div
+            class="p-3 p-md-4 text-center rounded-4 shadow-sm border-top border-primary border-5 position-relative hero-panel">
+            <div class="position-relative z-1">
+
+                <h1 class="fw-bold mb-2 hero-title" style="font-size: 1.85rem;">SISTEMA DE CONTROL DE CONSUMO</h1>
+                <h4 class="fw-semibold mb-2 hero-subtitle" id="saludoUsuario" style="font-size: 1.2rem;">Cargando
+                    saludo...</h4>
+
+                <div class="d-flex justify-content-center mb-3">
+                    <span id="fechaActual" class="badge px-3 py-2 rounded-pill fw-bold shadow-sm hero-badge-fecha"
+                        style="font-size: 0.95rem;">
+                        <i class="bi bi-calendar3 text-primary me-2"></i>Cargando fecha...
+                    </span>
+                </div>
+
+                <!-- Buscador Rápido -->
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-10">
+                        <div class="position-relative p-3 rounded-4 shadow-sm text-start search-box-container">
+                            <label for="buscadorGlobal" class="form-label fw-bold mb-2 ms-1 search-label"
+                                style="font-size: 1.05rem;">
+                                <i class="bi bi-search text-primary me-1"></i>BÚSQUEDA RÁPIDA: ¿De quién deseas ver la
+                                cuenta hoy?
+                            </label>
+                            <div class="input-group shadow-sm rounded-4 overflow-hidden search-input-group">
+                                <span class="input-group-text border-0 text-primary ps-3 pe-2">
+                                    <i class="bi bi-person-fill fs-4"></i>
+                                </span>
+                                <input type="text" id="buscadorGlobal"
+                                    class="form-control border-0 shadow-none fw-bold py-2"
+                                    placeholder="Escribe aquí el nombre a buscar..." autocomplete="off">
+                            </div>
+                            <ul id="listaResultadosGlobal" class="dropdown-menu w-100 shadow-lg mt-2 text-start p-2">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE MÓDULOS -->
+    <div class="container mt-3 mb-2">
+        <div class="row g-3 text-center">
+
+            <!-- Profesores -->
+            <div class="col-6 col-lg-3">
+                <a href="profesores.html" class="text-decoration-none d-block h-100">
+                    <div
+                        class="card h-100 shadow-sm border-0 menu-card rounded-4 d-flex flex-column p-3 btn-tarjeta-profesores">
+                        <div class="d-flex justify-content-center mb-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm"
+                                style="width: 54px; height: 54px;">
+                                <i class="bi bi-person-workspace fs-2 text-primary"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-white mb-1 fs-4">Profesores</h5>
+                        <p class="text-white fw-semibold mb-2 flex-grow-1 px-1 d-none d-md-block"
+                            style="font-size: 0.92rem;">Cuentas del personal docente</p>
+                        <div class="mt-auto">
+                            <span
+                                class="badge bg-white rounded-pill px-2 py-2 w-100 shadow-sm d-flex align-items-center justify-content-center text-wrap fw-bold"
+                                id="count-profesores" style="font-size: 0.9rem; min-height: 36px;">Calculando...</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Personal Administrativo -->
+            <div class="col-6 col-lg-3">
+                <a href="administrativos.html" class="text-decoration-none d-block h-100">
+                    <div
+                        class="card h-100 shadow-sm border-0 menu-card rounded-4 d-flex flex-column p-3 btn-tarjeta-personal">
+                        <div class="d-flex justify-content-center mb-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm"
+                                style="width: 54px; height: 54px;">
+                                <i class="bi bi-person-badge-fill fs-2 text-success"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-white mb-1 fs-4">Personal</h5>
+                        <p class="text-white fw-semibold mb-2 flex-grow-1 px-1 d-none d-md-block"
+                            style="font-size: 0.92rem;">Cuentas administrativas</p>
+                        <div class="mt-auto">
+                            <span
+                                class="badge bg-white rounded-pill px-2 py-2 w-100 shadow-sm d-flex align-items-center justify-content-center text-wrap fw-bold"
+                                id="count-administrativos"
+                                style="font-size: 0.9rem; min-height: 36px;">Calculando...</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Alumnos -->
+            <div class="col-6 col-lg-3">
+                <a href="alumnos.html" class="text-decoration-none d-block h-100">
+                    <div
+                        class="card h-100 shadow-sm border-0 menu-card rounded-4 d-flex flex-column p-3 btn-tarjeta-alumnos">
+                        <div class="d-flex justify-content-center mb-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm"
+                                style="width: 54px; height: 54px;">
+                                <i class="bi bi-mortarboard-fill fs-2 text-warning"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-1 fs-4">Alumnos</h5>
+                        <p class="fw-semibold mb-2 flex-grow-1 px-1 d-none d-md-block" style="font-size: 0.92rem;">
+                            Cuentas de estudiantes</p>
+                        <div class="mt-auto">
+                            <span
+                                class="badge bg-white rounded-pill px-2 py-2 w-100 shadow-sm d-flex align-items-center justify-content-center text-wrap fw-bold"
+                                id="count-alumnos" style="font-size: 0.9rem; min-height: 36px;">Calculando...</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Inventario -->
+            <div class="col-6 col-lg-3">
+                <a href="productos.html" class="text-decoration-none d-block h-100">
+                    <div
+                        class="card h-100 shadow-sm border-0 menu-card rounded-4 d-flex flex-column p-3 btn-tarjeta-inventario">
+                        <div class="d-flex justify-content-center mb-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm"
+                                style="width: 54px; height: 54px;">
+                                <i class="bi bi-box-seam-fill fs-2 text-info"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-1 fs-4">Inventario</h5>
+                        <p class="fw-semibold mb-2 flex-grow-1 px-1 d-none d-md-block" style="font-size: 0.92rem;">
+                            Precios y lista de productos</p>
+                        <div class="mt-auto">
+                            <span
+                                class="badge bg-white rounded-pill px-2 py-2 w-100 shadow-sm d-flex align-items-center justify-content-center text-wrap fw-bold"
+                                id="count-productos" style="font-size: 0.9rem; min-height: 36px;">Calculando...</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- BOTÓN BÓVEDA ADMINISTRACIÓN -->
+    <div class="container d-flex justify-content-center mb-3 mt-2">
+        <button id="btnBoveda" class="btn btn-sm border px-4 py-2 rounded-pill shadow-sm fw-bold"
+            style="font-size: 0.9rem; background-color: var(--bs-body-bg);">
+            <i class="bi bi-shield-lock-fill text-primary me-1"></i> Administración
+        </button>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
