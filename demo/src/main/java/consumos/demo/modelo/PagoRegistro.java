@@ -15,7 +15,7 @@ public class PagoRegistro {
     private String fecha;
     private String metodo;
     private String mesAplicado;
-    private String concepto; // <-- Campo para guardar el detalle del pago
+    private String concepto; //  guarda el detalle del pago
 
     public PagoRegistro() {
     }

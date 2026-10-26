@@ -18,14 +18,14 @@ public class Producto {
     @Column(name = "precio", nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
-    //Spring Boot creará esta columna en MySQL automáticamente
+    //Spring Boot crea esta columna en MySQL automáticamente
     @Column(name = "categoria", length = 50)
     private String categoria;
 
     public Producto() {
     }
 
-    // Getters y Setters
+
     public Long getId() {
         return id;
     }

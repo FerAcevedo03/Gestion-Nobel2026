@@ -1,14 +1,13 @@
-// Esperamos a que el HTML cargue por completo antes de ejecutar cualquier lógica
 document.addEventListener("DOMContentLoaded", () => {
     // Referencias a los elementos del DOM que vamos a manipular
     const listaAlumnos = document.getElementById("listaAlumnos") || document.getElementById("listaPersonas");
     const buscadorNombres = document.getElementById("buscadorNombres");
     const btnAgregarModal = document.getElementById("btnAgregarModal");
 
-    // Array global donde guardaremos la lista de alumnos que traiga el backend
+    // Array global donde guarda la lista de alumnos que traiga el backend
     let alumnosDB = [];
 
-    // Helper súper útil para capitalizar los nombres (ej: "franco eduardo" -> "Franco Eduardo")
+    // Ayuda útil para capitalizar los nombres 
     function formatearTexto(txt) {
         if (!txt) return "";
         return txt.trim().split(/\s+/).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
@@ -22,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             alumnosDB = await response.json();
 
-            // Ordenamos alfabéticamente combinando nombre y apellido para que quede ordenadito
+            // Ordenam alfabéticamente combinando nombre y apellido
             alumnosDB.sort((a, b) => `${a.nombre} ${a.apellido || ''}`.localeCompare(`${b.nombre} ${b.apellido || ''}`));
 
             // Una vez cargados y ordenados, pintamos la vista
@@ -33,32 +32,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Arrancamos la carga inicial
+    // Arranca la carga inicial
     cargarDatos();
 
-    // Escuchamos cada letra que el usuario tipea en el buscador para filtrar en tiempo real
+    // vee cada letra que el usuario tipea en el buscador para filtrar en tiempo real
     if (buscadorNombres) buscadorNombres.addEventListener("input", renderizarAlumnos);
 
     // Función principal que dibuja las tarjetitas en el HTML
     function renderizarAlumnos() {
         if (!listaAlumnos) return;
-        listaAlumnos.innerHTML = ""; // Limpiamos el contenedor para no duplicar
+        listaAlumnos.innerHTML = ""; // Limpia el contenedor para no duplicar
 
         const textoBusqueda = buscadorNombres ? buscadorNombres.value.toLowerCase() : "";
 
-        // Filtramos el array base según lo que haya en el buscador
+        // Filtra el array base según lo que haya en el buscador
         const filtrados = alumnosDB.filter(p => {
             const completo = `${p.nombre || ''} ${p.apellido || ''}`.toLowerCase();
             return completo.includes(textoBusqueda);
         });
 
-        // Si la búsqueda no arroja nada, avisamos al usuario
+        // Si la búsqueda no arroja nada, avisa al usuario
         if (filtrados.length === 0) {
             listaAlumnos.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-search display-4"></i><p class="mt-3 fs-4 fw-semibold">No se encontraron alumnos.</p></div>`;
             return;
         }
 
-        // Recorremos los alumnos filtrados y armamos el HTML de cada tarjeta
+        // Recorre los alumnos filtrados y  de cada tarjeta
         filtrados.forEach(p => {
             const nombreCompleto = `${p.nombre || ''} ${p.apellido || ''}`.trim();
 
@@ -66,12 +65,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const telLimpio = p.telefono ? String(p.telefono).replace(/\D/g, '') : '';
             const telFormateado = telLimpio.length === 9 ? telLimpio.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : p.telefono;
 
-            // Pastilla visual para el teléfono (cambia a gris si no tiene número)
+            // Pastilla visual para el teléfono 
             const telMostrar = p.telefono
                 ? `<span class="badge rounded-pill border shadow-sm px-2 py-1 d-inline-flex align-items-center" style="background-color: var(--bs-body-bg); color: var(--bs-body-color); font-size: 0.85rem;"><i class="bi bi-telephone-fill text-warning me-1"></i> Padres: ${telFormateado}</span>`
                 : `<span class="badge rounded-pill border shadow-sm px-2 py-1 d-inline-flex align-items-center text-muted" style="background-color: var(--bs-secondary-bg); font-size: 0.85rem;"><i class="bi bi-telephone-x me-1"></i> Sin teléfono</span>`;
 
-            // Creamos el div contenedor de Bootstrap (ocupa 12 col en móvil, 6 en tablet, 4 en PC)
+            // Crea el div contenedor de Bootstrap 
             const div = document.createElement("div");
             div.className = "col-12 col-md-6 col-lg-4";
             div.innerHTML = `
@@ -107,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Modal para REGISTRAR un nuevo alumno (POST)
+    // Modal para REGISTRAR un nuevo alumno
     if (btnAgregarModal) {
         btnAgregarModal.onclick = async () => {
             const { value: formValues } = await Swal.fire({
@@ -132,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: '<span style="color:#000; font-weight:bold;"><i class="bi bi-save"></i> Guardar</span>',
                 cancelButtonText: 'Cancelar',
-                // Validamos antes de cerrar el modal
+                // Valida antes de cerrar el modal
                 preConfirm: () => {
                     const nombre = formatearTexto(document.getElementById('swal-nombre').value);
                     const apellido = formatearTexto(document.getElementById('swal-apellido').value);
@@ -146,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // Si el usuario le dio a guardar y pasó la validación, enviamos a la BD
+            // Si el usuario le dio a guardar y pasó la validación, lo envia a la BD
             if (formValues) {
                 try {
                     await fetch('/api/alumnos', {
@@ -169,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = `consumo.html?id=${p.id}&nombre=${encodeURIComponent(nombreCompleto)}&rol=alumnos&telefono=${encodeURIComponent(p.telefono || '')}`;
     };
 
-    // Modal de confirmación para ELIMINAR (DELETE)
+    // Modal de confirmación para ELIMINAR 
     window.eliminarAlumno = (id, nombreCompleto) => {
         Swal.fire({
             title: '¿Eliminar alumno?',
@@ -192,7 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // Modal para ACTUALIZAR datos existentes (PUT)
+    // Modal para ACTUALIZAR datos existentes 
     window.editarAlumno = async (id) => {
         const p = alumnosDB.find(item => item.id === id);
         if (!p) return;

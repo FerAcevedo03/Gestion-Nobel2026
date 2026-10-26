@@ -1,6 +1,5 @@
-// js/darkmode.js - Sincronizado con Bootstrap y CSS personalizado
 (function () {
-    // Iniciar en modo claro si no existe configuración previa
+    // Iniciar en modo claro 
     let temaActual = localStorage.getItem("tema_nobel") || "light";
     document.documentElement.setAttribute("data-bs-theme", temaActual);
 })();
@@ -9,11 +8,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let temaActual = localStorage.getItem("tema_nobel") || "light";
 
     function aplicarTema(tema) {
-        // 1. Sincronizar atributo de Bootstrap 5.3
+        // Sincronizar atributo de Bootstrap 5.3
         document.documentElement.setAttribute("data-bs-theme", tema);
         document.body.setAttribute("data-bs-theme", tema);
 
-        // 2. Sincronizar clases personalizadas en el body
+        // Sincroniza clases personalizadas 
         if (tema === "dark") {
             document.body.classList.add("dark-mode", "bg-dark", "text-light");
             document.body.classList.remove("bg-body-tertiary");
@@ -24,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.style.backgroundColor = "#f4f7f6";
         }
 
-        // 3. Actualizar todos los íconos de luna/sol en la barra
+        // Actualiza todos los íconos de luna/sol en la barra
         const iconos = document.querySelectorAll(
             "#iconTheme, #iconoTema, .bi-moon-fill, .bi-moon, .bi-moon-stars-fill, .bi-sun-fill, .bi-sun"
         );
@@ -49,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Aplicar estado inicial al cargar la página
     aplicarTema(temaActual);
 
-    // Detectar automáticamente el botón del tema en la barra superior
+    // Detecta automáticamente el botón del tema en la barra superior
     const iconoLunaSol = document.querySelector(".bi-moon-fill, .bi-moon, .bi-moon-stars-fill, .bi-sun-fill, .bi-sun");
     const btnTema =
         document.getElementById("btnThemeToggle") ||

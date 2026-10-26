@@ -1,4 +1,3 @@
-// js/personas.js - Sin Firebase, usando Fetch a Spring Boot
 document.addEventListener("DOMContentLoaded", () => {
     const tipo = document.body.getAttribute("data-tipo") || "alumnos";
     const listaPersonas = document.getElementById("listaPersonas");

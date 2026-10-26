@@ -1,4 +1,3 @@
-// js/finanzas.js - Conectado a Spring Boot + MySQL + SheetJS (Excel Estilizado) + Tiempo Real
 document.addEventListener("DOMContentLoaded", () => {
 
     // --- 1. CONFIGURACIÓN INICIAL Y PRIVACIDAD ---
@@ -9,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-    // Difumina la gráfica y oculta los números para evitar miradas indiscretas
+    // Difumina la gráfica y oculta los números 
     function actualizarVistaPrivacidad() {
         if (!btnPrivacidad) return;
         if (modoPrivado) {
@@ -41,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 2. CARGA DE DATOS DESDE SPRING BOOT (TIEMPO REAL) ---
+    // --- 2. CARGA DE DATOS---
     let diccionarioUsuarios = {};
     let logsConsumo = [];
     let logsPago = [];
@@ -54,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 fetch('/api/consumos/todos'), fetch('/api/pagos/todos')
             ]);
 
-            // Llenamos el diccionario para clasificar las deudas por rol (columna amarilla, azul o verde)
+            // Llenamos el diccionario para clasificar las deudas por rol
             if (alRes.ok) { let d = await alRes.json(); d.forEach(x => diccionarioUsuarios[`${x.nombre} ${x.apellido || ''}`.trim()] = 'alumnos'); }
             if (prRes.ok) { let d = await prRes.json(); d.forEach(x => diccionarioUsuarios[`${x.nombre} ${x.apellido || ''}`.trim()] = 'profesores'); }
             if (adRes.ok) { let d = await adRes.json(); d.forEach(x => diccionarioUsuarios[`${x.nombre} ${x.apellido || ''}`.trim()] = 'administrativos'); }
@@ -68,16 +67,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Disparamos la primera carga al abrir la web
+    // Carga la primera carga al abrir la web
     cargarTodaLaData();
 
-    // HACK TIEMPO REAL: Pedimos a la BD los datos frescos cada 5 segundos de forma invisible
+    // Refresca la BD los datos frescos cada 5 segundos de forma invisible
     setInterval(cargarTodaLaData, 5000);
 
-    // HACK TIEMPO REAL 2: Si el usuario estaba en la pestaña del alumno y regresa a esta, recargamos al instante
+    // Si el usuario estaba en la pestaña del alumno y regresa a esta
     window.addEventListener('focus', cargarTodaLaData);
 
-    // --- 3. MOTOR FINANCIERO (Cálculo de Cajas y Deudas) ---
+    // Cálculo de Cajas y Deudas ---
     function procesarFinanzas() {
         const hoy = new Date();
         const mesAct = hoy.getMonth();
@@ -87,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const consumosValidos = logsConsumo;
         const pagosValidos = logsPago;
 
-        // 3.1 Ingresos del mes actual (Suma de la tabla Pagos)
+        // Suma de la tabla Pagos
         const recaudado = pagosValidos.filter(p => {
             const f = p.mesAplicado !== undefined && p.mesAplicado !== "todos" && p.mesAplicado !== null ? parseInt(p.mesAplicado) : new Date(p.fecha + 'T00:00:00').getMonth();
             return f === mesAct && new Date(p.fecha + 'T00:00:00').getFullYear() === anioAct;
@@ -96,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const elDineroMes = document.getElementById("dineroMes");
         if (elDineroMes) elDineroMes.textContent = modoPrivado ? "S/ ***.**" : `S/ ${recaudado.toFixed(2)}`;
 
-        // 3.2 Calcular Deuda Histórica Total (Consumos - Pagos)
+        // Calcular Deuda  Total 
         let deudaPorUsuario = {};
 
         consumosValidos.forEach(r => {
@@ -121,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
             rol: diccionarioUsuarios[nombre] || 'alumnos' // Fallback a alumnos si no se encuentra el rol
         }));
 
-        // Inyectamos los subtotales de deuda en los encabezados de las tarjetas
+        // Inyecta los subtotales de deuda en los encabezados de las tarjetas
         document.getElementById("subtotalAlumnos").textContent = modoPrivado ? 'S/ ***.**' : `S/ ${todosLosDeudores.filter(u => u.rol === 'alumnos').reduce((acc, u) => acc + (u.deuda > 0.01 ? u.deuda : 0), 0).toFixed(2)}`;
         document.getElementById("subtotalProfesores").textContent = modoPrivado ? 'S/ ***.**' : `S/ ${todosLosDeudores.filter(u => u.rol === 'profesores').reduce((acc, u) => acc + (u.deuda > 0.01 ? u.deuda : 0), 0).toFixed(2)}`;
         document.getElementById("subtotalPersonal").textContent = modoPrivado ? 'S/ ***.**' : `S/ ${todosLosDeudores.filter(u => u.rol === 'administrativos').reduce((acc, u) => acc + (u.deuda > 0.01 ? u.deuda : 0), 0).toFixed(2)}`;
@@ -137,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Ordenar: Los morosos van arriba (deuda más alta primero). Los que están al día van abajo en orden alfabético.
+            // Ordenar: Los morosos van arriba (deuda más alta primero)
             arreglo.sort((a, b) => {
                 if (a.deuda > 0.01 && b.deuda > 0.01) return b.deuda - a.deuda;
                 if (a.deuda > 0.01) return -1;
@@ -149,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const tieneDeuda = user.deuda > 0.01;
                 const montoVisual = modoPrivado ? '***.**' : Math.abs(user.deuda).toFixed(2);
 
-                // Si la deuda es cero, mostramos "Al día"
+                // Si la deuda es cero, muestra Al día
                 let badge = tieneDeuda
                     ? `<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">S/ ${montoVisual}</span>`
                     : (user.deuda < -0.01
@@ -165,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderizarLista(deudoresMostrar.filter(u => u.rol === 'profesores'), document.getElementById("listaDeudoresProfesores"));
         renderizarLista(deudoresMostrar.filter(u => u.rol === 'administrativos'), document.getElementById("listaDeudoresPersonal"));
 
-        // --- 5. GRÁFICO ANUAL (Chart.js) ---
+        // --- GRÁFICO ANUAL (Chart.js) ---
         const ctxElement = document.getElementById('graficoDashboard');
         if (ctxElement) {
             const dataIngresos = new Array(12).fill(0);
@@ -201,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- 6. EXPORTAR A EXCEL ---
+    // --- EXPORTAR A EXCEL ---
     if (btnExportarExcel) {
         btnExportarExcel.addEventListener("click", () => {
             if (typeof XLSX === "undefined") {
@@ -236,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const diffVentas = ventasAnt === 0 ? "100%" : (((ventasAct - ventasAnt) / ventasAnt) * 100).toFixed(1) + "%";
             const diffIngresos = ingresosAnt === 0 ? "100%" : (((ingresosAct - ingresosAnt) / ingresosAnt) * 100).toFixed(1) + "%";
 
-            // DEFINICIÓN DE ESTILOS PARA EL EXCEL (Requiere xlsx-js-style)
+            // ESTILOS PARA EL EXCEL (Requiere xlsx-js-style)
             const sTitulo = { font: { bold: true, sz: 16, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "0D6EFD" } }, alignment: { horizontal: "center", vertical: "center" } };
             const sSubtitulo = { font: { italic: true, color: { rgb: "6C757D" } } };
             const sCabeceraSeccion = { font: { bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "198754" } }, alignment: { horizontal: "center" } };

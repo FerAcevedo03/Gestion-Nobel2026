@@ -1,6 +1,5 @@
-// Funcionalidad casi clónica pero adaptada para el módulo administrativo (color verde)
 document.addEventListener("DOMContentLoaded", () => {
-    // Tomamos referencias de los nodos HTML
+    // Toma referencias de los nodos HTML
     const listaAdministrativos = document.getElementById("listaAdministrativos") || document.getElementById("listaPersonas");
     const buscadorNombres = document.getElementById("buscadorNombres");
     const btnAgregarModal = document.getElementById("btnAgregarModal");
@@ -13,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return txt.trim().split(/\s+/).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
     }
 
-    // Traer la tabla desde Spring Boot
+    // Trae la tabla desde Spring Boot
     async function cargarDatos() {
         try {
             const response = await fetch('/api/administrativos');
@@ -21,11 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             adminDB = await response.json();
 
-            // Para mantener el orden del registro (A-Z)
+            // Mantiene el orden del registro (A-Z)
             adminDB.sort((a, b) => `${a.nombre} ${a.apellido || ''}`.localeCompare(`${b.nombre} ${b.apellido || ''}`));
             renderizarAdministrativos();
         } catch (error) {
-            // Manejador en caso de que la BD se desconecte
+            // Maneja error en caso de que la BD se desconecte
             if (listaAdministrativos) listaAdministrativos.innerHTML = `<div class="col-12 text-center py-5 text-danger"><i class="bi bi-x-circle display-4"></i><p class="mt-2 fs-4 fw-bold">Error al conectar con la Base de Datos.</p></div>`;
         }
     }
@@ -42,13 +41,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const textoBusqueda = buscadorNombres ? buscadorNombres.value.toLowerCase() : "";
 
-        // Comprobamos match parcial contra nombres y apellidos combinados
+        // Comprueba match parcial contra nombres y apellidos 
         const filtrados = adminDB.filter(p => {
             const completo = `${p.nombre || ''} ${p.apellido || ''}`.toLowerCase();
             return completo.includes(textoBusqueda);
         });
 
-        // Pantalla vacía (Search not found)
+        // Pantalla vacía 
         if (filtrados.length === 0) {
             listaAdministrativos.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-search display-4"></i><p class="mt-3 fs-4 fw-semibold">No se encontraron administrativos.</p></div>`;
             return;
@@ -58,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filtrados.forEach(p => {
             const nombreCompleto = `${p.nombre || ''} ${p.apellido || ''}`.trim();
 
-            // Format "xxx xxx xxx" para lectura rápida del cel
+            // Format "xxx xxx xxx" para lectura rápida de celular
             const telLimpio = p.telefono ? String(p.telefono).replace(/\D/g, '') : '';
             const telFormateado = telLimpio.length === 9 ? telLimpio.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : p.telefono;
 
@@ -137,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // Si hay datos procedemos con POST
+            // Si hay datos procede con POST
             if (formValues) {
                 try {
                     await fetch('/api/administrativos', {
@@ -183,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // Formulario de edición precargado para aplicar un PUT al servidor
+    // Formulario de edición precargado para aplicar un PUT 
     window.editarAdmin = async (id) => {
         const p = adminDB.find(item => item.id === id);
         if (!p) return;

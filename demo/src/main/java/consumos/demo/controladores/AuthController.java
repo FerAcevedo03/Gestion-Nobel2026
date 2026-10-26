@@ -31,7 +31,7 @@ public class AuthController {
 
         if (usuarioOpt.isPresent() && usuarioOpt.get().getContrasena().equals(contrasena)) {
             Usuario u = usuarioOpt.get();
-            // No devolvemos la contraseña al navegador
+            // No devuelve la contraseña al navegador
             return ResponseEntity.ok(Map.of(
                     "id", u.getId(),
                     "nombre", u.getNombre(),

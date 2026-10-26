@@ -1,11 +1,10 @@
-// La lógica es igual a la de alumnos, pero apuntamos a los endpoints de docentes
 document.addEventListener("DOMContentLoaded", () => {
     // Referencias a los elementos de UI
     const listaProfesores = document.getElementById("listaProfesores") || document.getElementById("listaPersonas");
     const buscadorNombres = document.getElementById("buscadorNombres");
     const btnAgregarModal = document.getElementById("btnAgregarModal");
 
-    // Nuestro array de memoria para los profes
+    // array de memoria para los profes
     let profesoresDB = [];
 
     // Limpia y capitaliza nombres para mantener consistencia en BD
@@ -43,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const textoBusqueda = buscadorNombres ? buscadorNombres.value.toLowerCase() : "";
 
-        // Verificamos coincidencias en nombre completo
+        // Verifica coincidencias en nombre completo
         const filtrados = profesoresDB.filter(p => {
             const completo = `${p.nombre || ''} ${p.apellido || ''}`.toLowerCase();
             return completo.includes(textoBusqueda);
@@ -154,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // Mandar el id, nombre y teléfono en la URL hacia consumos.html
+    // Mandar el id, nombre y teléfono en la URL hacia consumos
     window.irAConsumo = (id) => {
         const p = profesoresDB.find(item => item.id === id);
         if (!p) return;

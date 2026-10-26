@@ -382,7 +382,7 @@ body.bg-profes {
     background: #495057;
 }
 
-/* ===== TARJETAS DEL MENÚ PRINCIPAL (UNIFICADAS) ===== */
+/* ===== TARJETAS DEL MENÚ PRINCIPAL  ===== */
 .btn-tarjeta-profesores {
     background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%) !important;
     border: none !important;
@@ -454,7 +454,7 @@ body.bg-profes {
     color: #0e7490 !important;
 }
 
-/* ===== PANEL PRINCIPAL Y BUSCADOR GLOBAL (CLARO / OSCURO) ===== */
+/* ===== PANEL PRINCIPAL ===== */
 .hero-panel {
     background-color: #ffffff !important;
     color: #0f172a !important;

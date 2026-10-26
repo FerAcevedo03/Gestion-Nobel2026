@@ -1,4 +1,3 @@
-// Utilidad para saber en qué semana del mes cae una fecha (Semana 1, 2, 3...)
 function obtenerSemanaDelMes(fechaObj) {
     let primerDia = new Date(fechaObj.getFullYear(), fechaObj.getMonth(), 1);
     let ajuste = primerDia.getDay() === 0 ? 6 : primerDia.getDay() - 1;
@@ -104,12 +103,12 @@ async function cargarImagenDataURL(url) {
 (async function iniciarConsumo() {
     const params = new URLSearchParams(window.location.search);
 
-    // Recuperamos los datos de la URL o usamos los de sessionStorage por si se recargó la página
+    // Recupera los datos de la URL o usamos los de sessionStorage por si se recargó la página
     let nombreUsuario = params.get("nombre") || sessionStorage.getItem("ultimo_cliente_nombre") || "";
     let rolUsuario = (params.get("rol") || sessionStorage.getItem("ultimo_cliente_rol") || "alumnos").toLowerCase();
     let telefonoUsuario = params.get("telefono") || sessionStorage.getItem("ultimo_cliente_telefono") || "";
 
-    // Si entran por URL directa sin datos, intentamos jalar el primer alumno para que no rompa la app
+
     if (!nombreUsuario) {
         try {
             const res = await fetch('/api/alumnos');
@@ -126,7 +125,7 @@ async function cargarImagenDataURL(url) {
 
     if (!nombreUsuario) nombreUsuario = "Cliente General";
 
-    // Guardamos en sesión por seguridad
+    // Guarda en sesión por seguridad
     sessionStorage.setItem("ultimo_cliente_nombre", nombreUsuario);
     sessionStorage.setItem("ultimo_cliente_rol", rolUsuario);
     sessionStorage.setItem("ultimo_cliente_telefono", telefonoUsuario);
@@ -256,7 +255,7 @@ async function cargarImagenDataURL(url) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
     }
 
-    // Configuramos Flatpickr para que los calendarios salgan en español y bonitos
+    // Configura  para que los calendarios
     function cambiarMesVista(m) {
         if (!mesFiltro || isNaN(m)) return;
         if (mesFiltro.value === String(m)) return;
@@ -300,7 +299,7 @@ async function cargarImagenDataURL(url) {
         inputBusquedaTabla.addEventListener("input", renderizarConsumos);
     }
 
-    // Disparamos la carga inicial de todos los datos desde Spring Boot (Promise.all para que sea más rápido)
+    //  la carga inicial de todos los datos desde Spring Boot
     async function cargarTodo() {
         try {
             const [prodRes, consRes, pagRes] = await Promise.all([
@@ -313,7 +312,7 @@ async function cargarImagenDataURL(url) {
             if (consRes.ok) historialConsumos = await consRes.json();
             if (pagRes.ok) historialPagos = await pagRes.json();
 
-            // Si por algún motivo perdimos el teléfono, hacemos un doble check a la BD original del rol
+
             if (!telefonoUsuario && ['alumnos', 'profesores', 'administrativos'].includes(rolUsuario)) {
                 const resPersonas = await fetch(`/api/${rolUsuario}`).catch(() => ({ ok: false }));
                 if (resPersonas.ok) {
@@ -366,7 +365,7 @@ async function cargarImagenDataURL(url) {
             indiceActivo = i;
         }
 
-        // Al seleccionar, mantenemos el signo "+" por si quiere registrar 2 cosas al mismo tiempo
+        // Al seleccionar, mantiene el signo "+" por si quiere registrar 2 cosas al mismo tiempo
         function seleccionarProducto(n) {
             let p = inputProducto.value.split("+");
             p[p.length - 1] = ` ${n} `;
@@ -452,7 +451,7 @@ async function cargarImagenDataURL(url) {
             const encontrados = [];
             const noEncontrados = [];
 
-            // Verificamos que lo ingresado exista en el Inventario para evitar errores tipográficos
+            // Verifica que lo ingresado exista en el Inventario para evitar errores tipográficos
             textos.forEach(t => {
                 const prod = productosDB.find(p => normalizar(p.nombre) === normalizar(t));
                 if (prod) encontrados.push(prod); else noEncontrados.push(t);
@@ -654,7 +653,7 @@ async function cargarImagenDataURL(url) {
             const iconoMetodo = esYape ? 'bi-qr-code' : 'bi-cash-coin';
             const fechaTxt = String(p.fecha || '').split('-').reverse().join('-');
 
-            // Ocultamos la etiqueta "[AUTO]" al cliente, solo la usamos internamente en el código
+            // Oculta la etiqueta "[AUTO]" al cliente
             const concepto = String(p.concepto || '').replace(/^[AUTO]\s*/, '').trim();
 
             const li = document.createElement("li");
@@ -889,7 +888,7 @@ async function cargarImagenDataURL(url) {
         }
     };
 
-    // Cambiar datos del abono que hiciste (ej: era Yape pero le pusiste Efectivo)
+    // Cambia datos del abono que hiciste
     window.editarPago = async (id) => {
         const p = historialPagos.find(x => x.id === id);
         if (!p) return;
@@ -972,7 +971,7 @@ async function cargarImagenDataURL(url) {
         }
     };
 
-    // Generador del reporte en PDF. Diseño apaisado (landscape) con el logo de Yape a la izquierda y el saldo a la derecha.
+    // Genera el reporte en PDF
     async function generarPDF(mesNum, semanaSel) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
@@ -1051,7 +1050,7 @@ async function cargarImagenDataURL(url) {
         dibujarBanda(66);
         let cursorY = 75;
 
-        // Bucle para pintar las semanas elegidas sin romper los bordes
+        // Bucle para pintar las semanas elegidas
         numsSemana.forEach(s => {
             const items = semanas[s];
             const totalS = suma(items);
@@ -1321,7 +1320,7 @@ async function cargarImagenDataURL(url) {
                 const pendientesList = historialConsumos.filter(r => !r.pagado);
                 let detalleTexto = "";
 
-                // Si hay consumos pendientes, armamos la lista enumerada con fechas
+                // Si hay consumos pendientes, arma la lista enumerada con fechas
                 if (pendientesList.length > 0) {
                     detalleTexto = "\n\n*Detalle de Consumos:*";
                     pendientesList.forEach(r => {
@@ -1329,7 +1328,7 @@ async function cargarImagenDataURL(url) {
                         const diaSemana = DIAS_CORTOS[f.getDay()];
                         const fechaStr = f.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-                        // Añadir el salto de línea para separar cada registro 
+                        // Añade el salto de línea para separar cada registro 
                         detalleTexto += `\n🔹 ${diaSemana} ${fechaStr} - ${r.productoNombre}: S/ ${(parseFloat(r.precio) || 0).toFixed(2)}`;
                     });
                     detalleTexto += "\n\n";
@@ -1338,14 +1337,14 @@ async function cargarImagenDataURL(url) {
                     detalleTexto = "\n\n*(No registra consumos pendientes)*\n\n";
                 }
 
-                // Hacemos el switch de lógicay para los Alumnos y Profesores/Admin para que tenga sentido el saludo
+                // Hace el switch de lógicay para los Alumnos y Profesores/Admin 
                 if (rolUsuario === "alumnos") {
                     mensaje = `Buenas tardes, le saludamos del *Quiosco Nobel School*. Le enviamos el detalle de consumo y saldo pendiente de su menor hijo(a) *${nombreUsuario}*: ${detalleTexto}*Total a pagar:* S/ ${pendiente.toFixed(2)}\n\nAgradecemos el pronto pago de su cuenta pendiente, muchas gracias.`;
                 } else {
                     mensaje = `Buenas tardes *${nombreUsuario}*, le saludamos cordialmente del *Quiosco Nobel School*. Le escribimos para informarle su detalle de consumo y saldo pendiente actual: ${detalleTexto}*Total a pagar:* S/ ${pendiente.toFixed(2)}\n\nMuchas gracias por su preferencia.`;
                 }
 
-                // Disparamos la API de WhatsApp Web incrustando el texto ya procesado
+                // Dispara la API de WhatsApp Web incrustando el texto ya procesado
                 window.open(`https://wa.me/${numeroFinal}?text=${encodeURIComponent(mensaje)}`, '_blank');
             }
         };
@@ -1364,7 +1363,7 @@ async function cargarImagenDataURL(url) {
                 if (!isNaN(m)) consumosPorMes[m] += parseFloat(c.precio) || 0;
             });
 
-            // Abrimos el modal inyectándole un <canvas> de Chart.js
+            // Abre el modal inyectándole un <canvas> de Chart.js
             Swal.fire({
                 title: `Consumo Mensual: ${nombreUsuario}`,
                 html: `<div style="height: 260px;"><canvas id="graficoClienteModal"></canvas></div>`,

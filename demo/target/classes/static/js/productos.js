@@ -6,10 +6,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let productosDB = [];
 
-    // =====================================================
+
     //  CATEGORÍAS
-    // =====================================================
-    // Los "id" son los mismos valores que ya guardas en MySQL (columna categoria)
     const CATEGORIAS_BASE = [
         { id: "comida", icono: "🍛", etiqueta: "Comida (Menú)", titulo: "COMIDA (MENÚ)" },
         { id: "bebida", icono: "🥤", etiqueta: "Bebidas", titulo: "BEBIDAS" },
@@ -106,9 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ).join("");
     }
 
-    // =====================================================
+
     //  CARGAR Y MOSTRAR PRODUCTOS
-    // =====================================================
     async function cargarProductos() {
         try {
             const response = await fetch('/api/productos');
@@ -192,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Botones de editar / eliminar (delegación de eventos)
+    // Botones de editar / eliminar
     if (tablaProductos) {
         tablaProductos.addEventListener("click", (e) => {
             const btnEditar = e.target.closest(".btn-editar");
@@ -204,9 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const buscarPorId = (id) => productosDB.find((p) => String(p.id) === String(id));
 
-    // =====================================================
-    //  FORMULARIO DE PRODUCTO (sirve para añadir y editar)
-    // =====================================================
+
+    //  AÑADIR Y EDITAR PRODUCTO
     async function pedirDatosProducto(titulo, textoConfirmar, v = {}) {
         const { value } = await Swal.fire({
             title: titulo,
@@ -291,9 +287,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return value;
     }
 
-    // =====================================================
+
     //  AÑADIR PRODUCTO
-    // =====================================================
     if (btnAgregarModal) {
         btnAgregarModal.onclick = async () => {
             const datos = await pedirDatosProducto('Nuevo Producto', 'Guardar');
@@ -312,9 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // =====================================================
-    //  NUEVA CATEGORÍA (botón de la página)
-    // =====================================================
+
+    //  NUEVA CATEGORÍA 
     window.nuevaCategoria = async () => {
         const { value: resultado } = await Swal.fire({
             title: 'Nueva categoría',
@@ -355,9 +349,8 @@ document.addEventListener("DOMContentLoaded", () => {
         btnNuevaCategoria.onclick = () => window.nuevaCategoria();
     }
 
-    // =====================================================
+
     //  ELIMINAR PRODUCTO
-    // =====================================================
     window.eliminarProducto = (id) => {
         const prod = buscarPorId(id);
         const nombre = prod ? prod.nombre : "este producto";
@@ -381,9 +374,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // =====================================================
+
     //  EDITAR PRODUCTO
-    // =====================================================
     window.editarProducto = async (id) => {
         const prod = buscarPorId(id);
         if (!prod) return;
